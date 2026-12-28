@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Football Auction</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10153d;color:#fff;font:16px/1.5 Barlow,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}h1,h2,.big{font-family:'Barlow Condensed',Impact,sans-serif;line-height:1;margin:10px 0}
+h1{font-size:3.5rem}.big{font-size:3rem}input,button{font:inherit;padding:12px;border-radius:8px;border:1px solid #4a54a0;background:#1b2259;color:#fff}
+input{width:100%;margin:4px 0}button{cursor:pointer;font-weight:600}button:disabled{opacity:.4}
+.gold{background:#ffcb3d;color:#10153d;border:0;width:100%;margin:8px 0;font-size:1.2rem}
+.card{background:#fff;color:#10153d;border-radius:16px;padding:20px;text-align:center;border-bottom:10px solid #ffcb3d}
+ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #333d80}
+#log{max-height:140px;overflow:auto;overflow-wrap:anywhere}#err{color:#ffb4a8}.row{display:flex;gap:8px}
+.in{animation:in .5s cubic-bezier(.2,1.4,.4,1)}@keyframes in{from{transform:rotateY(90deg) scale(.7)}}
+.pop b{display:inline-block;animation:pop .4s}@keyframes pop{50%{transform:scale(1.7)}}
+.card #time.hot{color:#d62828;--pos:#d62828}
+#stamp{position:fixed;top:35%;left:50%;translate:-50% 0;rotate:-8deg;background:#ffcb3d;color:#10153d;padding:14px 24px;border-radius:12px;text-align:center;font:700 2rem 'Barlow Condensed',sans-serif;animation:slam 1.8s forwards;pointer-events:none;z-index:2}
+@keyframes slam{0%{scale:1.6;opacity:0}20%{scale:1;opacity:1}80%{opacity:1}100%{opacity:0}}
+.bar{height:10px;background:#ffcb3d;border-radius:5px;animation:grow 1.2s both}@keyframes grow{from{width:0}}
+.step{animation:up .6s both}@keyframes up{from{opacity:0;transform:translateY(20px)}}
+.conf{position:fixed;top:-12px;width:9px;height:14px;animation:fall 3s linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+table{width:100%;border-collapse:collapse}td{padding:6px;border-bottom:1px solid #333d80}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}.conf{display:none}}
+body{background:radial-gradient(circle at 50% -10%,#3b2a8c,#10153d 60%) fixed;overflow-x:hidden}
+
+
+#bid{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:1;box-shadow:0 6px 20px #0008}
+select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:8px;background:#1b2259;color:#fff}
+.pitch{background:repeating-linear-gradient(#12804a 0 40px,#0f7040 40px 80px);border:3px solid #fff;border-radius:14px;padding:8px 2px}
+.line{display:flex;justify-content:space-around;margin:14px 0}.chip{width:19%;text-align:center;font-size:12px;overflow-wrap:anywhere}.chip i{display:block;font-size:24px;font-style:normal}
+.f0{color:#fff}.f1{color:#ffe066}.f2{color:#ff9b8f}
+.fly{position:fixed;bottom:-90px;line-height:1;font-size:2.6rem;animation:fly 2s ease-out both;pointer-events:none;z-index:3}@keyframes fly{to{transform:translateY(-90vh) rotate(380deg);opacity:0}}
+.row{flex-wrap:wrap}#msg{flex:1;width:auto;min-width:0}
+
+:root{--gold:#ffcb3d;--lime:#7dff9b}
+h1,h2,.big{letter-spacing:.5px}h1{text-align:center;font-size:clamp(3rem,15vw,5rem);text-shadow:0 5px 0 #ff4d8d}
+h2{color:var(--gold)}input{font-size:16px;border:2px solid #4a54a0;border-radius:14px}input:focus,select:focus{outline:3px solid var(--lime)}
+button{border-radius:14px;border:0;box-shadow:0 4px 0 #070a24;background:#2e3a8c}button:active{translate:0 4px;box-shadow:none}
+.gold{background:linear-gradient(#ffe27a,#ffb300);box-shadow:0 6px 0 #a86b00;font:700 1.7rem 'Barlow Condensed',sans-serif;text-transform:uppercase;padding:14px}
+.card{position:relative;overflow:hidden;border:0;border-radius:24px;box-shadow:0 14px 40px #0007;padding:0 16px 18px}
+.card::before{content:"";display:block;height:12px;margin:0 -16px 14px;background:var(--pos,var(--gold))}
+
+.GK{--pos:#ff9f1c}.DEF{--pos:#2f80ed}.MID{--pos:#19b86b}.FWD{--pos:#ef3e5b}
+.card .big{font-size:clamp(2.6rem,12vw,4rem);text-transform:uppercase}
+.tag{display:inline-block;background:var(--pos);color:#fff;border-radius:99px;padding:2px 14px;font-weight:600}
+.card #time{--t:100;width:92px;height:92px;margin:12px auto 0;border-radius:50%;display:grid;place-items:center;font-size:2.8rem;background:radial-gradient(closest-side,#fff 74%,transparent 76%),conic-gradient(var(--pos) calc(var(--t)*1%),#dde1f0 0)}
+li{align-items:center;background:#1b2259cc;border:0;border-left:6px solid var(--team,#4a54a0);border-radius:12px;padding:10px 12px;margin:6px 0}
+.purse{display:block;height:6px;border-radius:3px;background:var(--team);transition:width .5s;margin-top:4px}
+#mute{box-shadow:none;font-size:.85rem;padding:6px 12px;opacity:.8}
+.ball{width:1em;margin:0 auto;font-size:4rem;line-height:1}
+.card b{display:inline-block}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 0 30%;padding:10px 4px}.seg .on{background:var(--gold);color:#10153d}
+.meta{text-align:center;margin:12px 0}
+.pitch2{position:relative;max-width:460px;margin:0 auto 14px;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(#17915a 0 10%,#138250 10% 20%);box-shadow:inset 0 0 0 3px #ffffffaa}
+.pitch2 i{position:absolute;border:2px solid #fff6;pointer-events:none}.mid{left:0;right:0;top:50%}.circle{width:26%;aspect-ratio:1;left:37%;top:39.6%;border-radius:50%}.box{left:24%;width:52%;height:15%}.box.top{top:0}.box.bot{bottom:0}
+.tk{position:absolute;translate:-50% -50%;width:23%;padding:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:3px}.tk:active{translate:-50% -50%}
+.tk span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#10153d;border:4px solid currentColor;color:inherit;font-size:13px;font-weight:700;transition:scale .15s}
+.tk em{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12px;color:#10153d;background:#fff;border-radius:6px;padding:1px 6px}
+.tk:hover span,.tk.sel span{scale:1.18}.tk.sel span{background:var(--gold);color:#10153d}
+.tk.f0{color:#7dff9b}.tk.f1{color:#ffe066}.tk.f2{color:#ff8a7a}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:720px;margin:auto;background:#161d52;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #000a;padding:14px 14px calc(14px + env(safe-area-inset-bottom));z-index:4}
+.sheet.up{animation:sheet .22s ease-out}@keyframes sheet{from{transform:translateY(100%)}}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.list{max-height:42vh;overflow:auto}
+.opt{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:6px 0;box-shadow:none}.opt small{display:block;font-weight:400;opacity:.75}.opt.cur{outline:3px solid var(--gold);outline-offset:-3px}
+.tagf{font-size:12px;border-radius:99px;padding:3px 10px;color:#10153d;white-space:nowrap}.tagf.f0{background:#7dff9b}.tagf.f1{background:#ffe066}.tagf.f2{background:#ff8a7a}
+[hidden]{display:none!important}#up{background:#121843f2;backdrop-filter:blur(14px);border:1px solid #ffffff1f;border-bottom:0}
+#up button{box-shadow:none}.grab{width:40px;height:4px;border-radius:2px;background:#fff4;margin:-4px auto 10px}
+.ttl{display:block;font-size:1.25rem}.head small{opacity:.6}.x{width:36px;height:36px;padding:0;border-radius:50%;background:#ffffff14}
+.tabs{display:flex;gap:4px;background:#0a0e2e;border-radius:14px;padding:4px}.tabs button{flex:1;background:none;padding:8px 2px;border-radius:11px}.tabs small{display:block;font-weight:400;font-size:11px;opacity:.6}.tabs .on{background:#fff;color:#10153d}
+#find{margin:10px 0;padding:10px 14px;border:1px solid #ffffff22;background:#ffffff0d}
+.pills{display:flex;gap:6px;margin-bottom:8px}.pills button{font-size:13px;padding:5px 12px;border-radius:99px;background:#ffffff10}.pills .on{background:var(--gold);color:#10153d}
+#ulist{height:40vh}.who{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #ffffff12;font-weight:600}
+.who i{font-style:normal;font-size:11px;width:44px;text-align:center;border-radius:6px;padding:3px 0;color:var(--pos);background:color-mix(in srgb,var(--pos) 18%,transparent)}.none{text-align:center;opacity:.6}
+:root{color-scheme:dark}
+.card{background:#161d52;color:#e8ecff}.card .big{color:#ffd76a}
+.card #time{color:#e8ecff;background:radial-gradient(closest-side,#161d52 74%,transparent 76%),conic-gradient(var(--pos) calc(var(--t)*1%),#2e3670 0)}.card #time.hot{color:#ff7a7a}
+.tk em{background:#0a0e2e;color:#ffd76a;white-space:normal;line-height:1.15;font-size:11px}
+.who,.opt b,li>span:first-child{color:#ffd76a}.tabs .on{background:var(--gold)}
+</style></head><body><main><button id="mute" style="float:right">Sound on</button><div id="view"></div><p id="err"></p>
+<div id="up" class="sheet" hidden></div><div id="talk" hidden><h2>Chat</h2><div class="row" id="emo"></div><div id="log"></div><div class="row"><input id="msg" placeholder="Say something" maxlength="200"><button id="send">Send</button></div></div></main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";"),money=m=>m>=1000?"€"+m/1000+"B":"€"+m+"M";
+// sessionStorage: each browser tab is its own player, so you can test alone
+let me=JSON.parse(sessionStorage.getItem("fa")||"null"),S,end;
+async function send(type,more){const r=await(await fetch("/act",{method:"POST",body:JSON.stringify({type,...me,...more})})).json();$("err").textContent=r.error||"";return r}
+async function enter(type){const r=await send(type,{name:$("name").value,code:$("code").value});if(r.id){me=r;sessionStorage.setItem("fa",JSON.stringify(me));listen()}}
+let ac,quiet=false,seen={},beep=0;
+addEventListener("pointerdown",()=>{ac=ac||new AudioContext();ac.resume()});
+$("mute").onclick=()=>{quiet=!quiet;$("mute").textContent=quiet?"Sound off":"Sound on"};
+function tone(f,d=.1,at=0,type="triangle"){if(!ac||quiet)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+const EMO=["🔥","😂","😱","🤑","🐐"];
+function fly(e,n=1){for(let i=0;i<n;i++){const x=document.createElement("span");x.className="fly";x.textContent=e;x.style.cssText=`left:${5+Math.random()*80}%;animation-delay:${i*.12}s`;document.body.append(x);setTimeout(()=>x.remove(),3500)}}
+$("emo").innerHTML=EMO.map(e=>`<button onclick="send('chat',{text:'${e}'})">${e}</button>`).join("");
+let draft;
+function lineup(){const m=S.mine,wait=S.teams.filter(t=>!t.ready).map(t=>esc(t.name)).join(", ");
+if(S.teams[S.you].squad.length<18){$("view").innerHTML=`<div class="card"><div class="big">Disqualified</div><p>You signed ${S.teams[S.you].squad.length} players and needed at least 18.</p></div><p>The other teams are picking their line-ups.</p>${S.you==0?`<button onclick="send('sim')">Simulate now</button>`:""}`;return}
+if($("wait")){$("wait").textContent="Waiting for: "+S.teams.filter(t=>!t.ready).map(t=>t.name).join(", ");return}
+draft=draft||{form:"4-3-3",xi:[...m.auto["4-3-3"]]};sel=null;
+$("view").innerHTML=`<h1>Pick your XI</h1><div id="board"></div><button class="gold" id="lock">Lock in my team</button><p id="wait">Waiting for: ${wait}</p>${S.you==0?`<button onclick="send('sim')">Simulate now</button>`:""}`;
+$("lock").onclick=async()=>{const r=await send("xi",draft);if(!r.error&&$("lock")){$("lock").textContent="Locked in ✅ Tap to update";fly("⚽",5);tone(700,.2)}};board()}
+// x,y on the pitch (%), in the same order as each formation's slots
+const XY={"4-3-3":"50,89 12,68 37,72 63,72 88,68 50,53 26,40 74,40 16,18 50,12 84,18","4-4-2":"50,89 12,68 37,72 63,72 88,68 12,40 37,45 63,45 88,40 34,15 66,15","3-5-2":"50,89 25,72 50,73 75,72 12,48 34,54 66,50 50,32 88,48 33,13 67,13",
+"4-2-3-1":"50,89 12,68 37,72 63,72 88,68 34,53 66,53 16,30 50,32 84,30 50,11",
+"4-1-4-1":"50,89 12,68 37,72 63,72 88,68 50,55 12,33 37,37 63,37 88,33 50,12",
+"3-4-3":"50,89 25,72 50,73 75,72 12,47 37,48 63,48 88,47 18,19 50,13 82,19",
+"5-3-2":"50,89 10,61 29,72 50,74 71,72 90,61 26,39 50,50 74,39 34,14 66,14",
+"4-2-4":"50,89 12,68 37,72 63,72 88,68 35,47 65,47 12,21 37,13 63,13 88,21"};
+let sel=null;
+const fitOf=(j,s)=>{const v=j<0?99:S.mine.fit[j][s];return v==0?0:v<=9?1:2},LABEL=["Natural","Close","Out of position"];
+const pname=j=>S.mine.names[j].split(" (")[0];
+function board(opened){const m=S.mine,sl=S.forms[draft.form].split(" "),xy=XY[draft.form].split(" ");
+const good=draft.xi.filter((j,i)=>j>=0&&fitOf(j,sl[i])==0).length;
+let h=`<div class="seg">${Object.keys(S.forms).map(f=>`<button data-f="${f}" class="${f==draft.form?"on":""}">${f}</button>`).join("")}<button data-auto>✨ Auto</button></div><p class="meta"><b>${good}/11</b> in a natural position. Tap a shirt to change it.</p><div class="pitch2"><i class="mid"></i><i class="circle"></i><i class="box top"></i><i class="box bot"></i>`+
+sl.map((s,i)=>{const j=draft.xi[i],[x,y]=xy[i].split(",");return `<button class="tk f${fitOf(j,s)} ${sel===i?"sel":""}" data-s="${i}" style="left:${x}%;top:${y}%"><span>${s}</span><em>${j<0?"Reserve":esc(pname(j))}</em></button>`}).join("")+`</div>`;
+if(sel!==null){const s=sl[sel];h+=`<div class="sheet ${opened?"up":""}"><div class="head"><b>Choose your ${s}</b><button data-close>Close</button></div><div class="list">`+
+m.names.map((n,j)=>j).sort((a,b)=>m.fit[a][s]-m.fit[b][s]).map(j=>{const at=draft.xi.indexOf(j);return `<button class="opt ${draft.xi[sel]==j?"cur":""}" data-p="${j}"><span><b>${esc(pname(j))}</b><small>${esc(m.names[j].split(" (")[1].slice(0,-1))}${at>=0?`, starting at ${sl[at]}`:", on the bench"}</small></span><span class="tagf f${fitOf(j,s)}">${LABEL[fitOf(j,s)]}</span></button>`}).join("")+`<button class="opt" data-p="-1"><span><b>Weak reserve</b><small>Leave this place empty</small></span></button></div></div>`}
+const old=document.querySelector(".list"),top=old?old.scrollTop:0;$("board").innerHTML=h;if(!opened&&document.querySelector(".list"))document.querySelector(".list").scrollTop=top;
+document.querySelectorAll("#board button").forEach(b=>b.onclick=()=>{const d=b.dataset;
+if(d.f){draft={form:d.f,xi:[...m.auto[d.f]]};sel=null}else if("auto" in d){draft.xi=[...m.auto[draft.form]];sel=null}
+else if(d.s){sel=+d.s;tone(500,.06);return board(true)}
+else if(d.p){const j=+d.p,k=draft.xi.indexOf(j);if(j>=0&&k>=0)draft.xi[k]=draft.xi[sel];draft.xi[sel]=j;sel=null;tone(760,.1)}else sel=null;
+board()})}
+// a low "thock" followed by a bright two-note coin chime
+function bidSound(){tone(180,.09,0,"sine");tone(90,.12,0,"sine");tone(988,.09,.04,"square");tone(1319,.3,.11,"triangle");tone(2637,.25,.11,"sine")}
+function effects(){const L=S.lot,s=S.sold,fx={};
+for(const c of S.chat){if(c.id>(seen.chat||0)){if(seen.ready&&EMO.includes(c.text))fly(c.text,6);seen.chat=c.id}}
+if(s&&s.id!==seen.sold){if(seen.ready){const e=document.createElement("div");e.id="stamp";e.innerHTML=`SOLD: ${esc(s.n)}<br>${esc(s.team)}, ${money(s.price)}`;$("stamp")?.remove();document.body.append(e);setTimeout(()=>e.remove(),1800);fly("⚽",4);fly("💰",4);navigator.vibrate?.(80);tone(150,.25,0,"square");tone(90,.4,.15,"square")}seen.sold=s.id}
+if(L&&L.n!==seen.n){fx.card=1;tone(440,.1);tone(660,.15,.1)}else if(L&&L.price!==seen.price){fx.price=1;if(L.lead!==S.you)tone(880,.12)}
+if(S.result&&!seen.done){seen.done=fx.end=1;[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.35,i*.18));for(let i=0;i<90;i++){const c=document.createElement("i");c.className="conf";c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 60%);animation-delay:${Math.random()*1.5}s`;document.body.append(c);setTimeout(()=>c.remove(),4600)}}
+if(L){seen.n=L.n;seen.price=L.price}seen.ready=1;return fx}
+function results(fx){const r=S.result,o=r.odds,c=o[0],st=i=>fx.end?`class="step" style="animation-delay:${i*.5}s"`:"";
+const names=r.games.length<3?["Final"]:["Semi-final 1","Semi-final 2","Final"];
+const out=r.dq.map(d=>`<p>🚫 <b>${esc(d.name)}</b> was disqualified with ${d.count} of the 18 players needed.</p>`).join("");
+if(!c)return `<div class="card"><div class="big">No champion</div><p>No team signed 18 players.</p></div>${out}`;
+if(o.length<2)return `<div class="card"><div class="big">${esc(c.name)}</div><p>Champion, as the only team with at least 18 players.</p></div>${out}`;
+return `${out}<div class="card ${fx.end?"in":""}">🏆 Champion<div class="big">${esc(c.name)}</div>Won ${c.win.toFixed(1)}% of 10,000 simulated tournaments, more than any other team.</div>
+<h2>Why ${esc(c.name)} won</h2><div ${st(0)}>${c.why.good.map(x=>`<p>✅ ${esc(x)}</p>`).join("")}${c.why.bad.map(x=>`<p>⚠️ ${esc(x)}</p>`).join("")}${o[1]&&c.win-o[1].win<5?`<p>🍀 It was close: ${esc(o[1].name)} finished just behind, so luck played a part.</p>`:`<p>📈 Won ${(c.win-o[1].win).toFixed(1)} percentage points more often than ${esc(o[1].name)}.</p>`}</div><h2>How often each team won</h2>${o.map(t=>`<p><b>${esc(t.name)}</b>: ${t.win.toFixed(1)}% titles, ${t.top.toFixed(1)}% top 4<div class="bar" style="width:${t.win}%"></div><small>Attack ${t.att}, defence ${t.def}. Best players: ${esc(t.stars)||"none"}${t===c?"":`<br>${esc([...t.why.bad,...t.why.good.slice(0,1)].join(" "))}`}</small></p>`).join("")}
+<h2>One tournament ${esc(c.name)} won</h2><p>An example from the 10,000. A league first, then the knockout games.</p>
+<div ${st(1)}><table><tr><td>League</td><td>Points</td><td>Goal difference</td></tr>${r.table.map((t,i)=>`<tr><td>${i+1}. ${esc(t.name)}${i<4?" ✅":""}</td><td>${t.pts}</td><td>${t.gd}</td></tr>`).join("")}</table></div>
+${r.games.map((g,i)=>`<div ${st(i+2)}><h2>${names[i]}</h2><p>${esc(g.a)} <b>${g.x}–${g.y}</b> ${esc(g.b)}${g.x==g.y?` (${esc(g.w)} wins on penalties)`:""}</p></div>`).join("")}`}
+function home(){$("talk").hidden=true;$("view").innerHTML=`<div class="ball">⚽</div><h1>Football Auction</h1><p>Build your squad against your friends. 4 to 10 teams, €1B each. Sign at least 18 players or you’re disqualified.</p><input id="name" placeholder="Your team name" maxlength="20"><button class="gold" onclick="enter('create')">Create a room</button><h2>Have a code?</h2><input id="code" placeholder="Room code" maxlength="5"><button class="gold" onclick="enter('join')">Join room</button>`}
+function listen(){const e=new EventSource(`/events?code=${me.code}&id=${me.id}`);
+e.onmessage=m=>{S=JSON.parse(m.data);if(S.lot)end=Date.now()+S.lot.ms;draw()};
+e.onerror=()=>{if(e.readyState==2){sessionStorage.clear();me=null;home();$("err").textContent="That room has closed."}}}
+// update only what changed, so running animations are not restarted
+function morph(a,b){if(a.nodeName!==b.nodeName)return a.replaceWith(b);if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return}
+if(a.id==="time")return;
+for(const x of [...a.attributes])if(!b.hasAttribute(x.name))a.removeAttribute(x.name);
+for(const x of b.attributes)if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value);
+const A=[...a.childNodes],B=[...b.childNodes];B.forEach((n,i)=>A[i]?morph(A[i],n):a.append(n));A.slice(B.length).forEach(n=>n.remove())}
+let U={sets:[],tab:0,pos:"ALL",q:""};
+async function upcoming(){const r=await send("upcoming");if(!r.sets)return;
+U={sets:r.sets,tab:Math.max(0,r.sets.findIndex(t=>t.players.length)),pos:"ALL",q:""};const box=$("up");
+box.innerHTML=`<div class="grab"></div><div class="head"><div><b class="ttl">Upcoming players</b><small>${r.sets.reduce((n,t)=>n+t.players.length,0)} still to come</small></div><button class="x" aria-label="Close" onclick="$('up').hidden=true">✕</button></div>
+<div class="tabs">${r.sets.map((t,i)=>`<button data-t="${i}">€${t.price}M<small>${t.players.length}</small></button>`).join("")}</div>
+<input id="find" type="search" placeholder="Search players">
+<div class="pills">${["ALL","GK","DEF","MID","FWD"].map(p=>`<button data-pos="${p}">${p=="ALL"?"All":p}</button>`).join("")}</div><div class="list" id="ulist"></div>`;
+box.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{U.tab=+b.dataset.t;rows()});
+box.querySelectorAll("[data-pos]").forEach(b=>b.onclick=()=>{U.pos=b.dataset.pos;rows()});
+$("find").oninput=e=>{U.q=e.target.value;rows()};box.hidden=false;rows()}
+// ignore accents, so "mbappe" finds Mbappé
+const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function rows(){const box=$("up");box.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",+b.dataset.t==U.tab));
+box.querySelectorAll("[data-pos]").forEach(b=>b.classList.toggle("on",b.dataset.pos==U.pos));
+const list=U.sets[U.tab].players.filter(p=>(U.pos=="ALL"||p.p==U.pos)&&plain(p.n).includes(plain(U.q)));
+$("ulist").scrollTop=0;$("ulist").innerHTML=list.map(p=>`<div class="who ${p.p}"><i>${p.p}</i>${esc(p.n)}</div>`).join("")||`<p class="none">No players match.</p>`}
+function draw(){if(!S.lot)$("up").hidden=true;const L=S.lot,host=S.you==0;let h="";const fx=effects();if(S.phase=="lineup"){lineup();chatlog();return}
+if(S.phase=="lobby")h=`<div class="card">Share this room code<div class="big">${S.code}</div></div><h2>${S.teams.length} of 10 teams</h2>`+(host?`<button class="gold" onclick="send('start')" ${S.teams.length<4?"disabled":""}>${S.teams.length<4?"Waiting for at least 4 teams":"Start auction"}</button>`:"<p>Waiting for the host to start.</p>");
+if(L)h=`<button onclick="upcoming()">📋 Upcoming players</button><div class="card ${L.p}"><span class="tag">${L.p}</span> ${L.lg}<div class="big">${L.n}</div><div>${L.lead==null?"Starting price":esc(S.teams[L.lead].name)+" leads"}: <b>${money(L.price)}</b></div><div class="big" id="time"></div></div><button id="bid" class="gold" onclick="bidSound();navigator.vibrate?.(30);send('bid',{amount:${L.next}})" ${L.can&&!S.paused?"":"disabled"}>${L.lead==S.you?"You’re the highest bidder":"Bid "+money(L.next)}</button>`+(host?`<div class="row"><button onclick="send('pause')">${S.paused?"Resume":"Pause"}</button><button onclick="send('skip')" ${L.lead==null?"":"disabled"}>Skip player</button><button onclick="if(this.dataset.sure)send('end');else{this.dataset.sure=1;this.textContent='Tap again: under 18 is out'}">End auction</button></div>`:"");
+if(S.result)h=results(fx);
+h+=`<h2>Teams</h2><ul>${S.teams.map((t,i)=>`<li style="--team:hsl(${i*67} 85% 62%)"><div style="flex:1"><b>${esc(t.name)}${i==S.you?" (you)":""}</b><i class="purse" style="width:${t.money/10}%"></i></div><span>${money(t.money)}, ${t.squad.length}/20<small style="display:block;text-align:right;opacity:.7">${t.squad.length<18?`needs ${18-t.squad.length} more`:"qualified ✅"}</small></span></li>`).join("")}</ul><h2>Your squad</h2><ul>${S.teams[S.you].squad.map(p=>`<li><span>${p.p} ${p.n}</span>${money(p.cost)}</li>`).join("")||"<li>No players yet.</li>"}</ul>`;
+if(!(S.result&&seen.drawn)){const next=$("view").cloneNode(false);next.innerHTML=h;morph($("view"),next);seen.drawn=!!S.result;
+const card=document.querySelector(".card");if(card&&fx.card)card.animate([{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:250,easing:"ease-out"});
+if(card&&fx.price)card.querySelector("b")?.animate([{transform:"none"},{transform:"scale(1.2)"},{transform:"none"}],350)}tick();chatlog()}
+function chatlog(){$("talk").hidden=false;$("log").innerHTML=S.chat.map(c=>`<div><b>${esc(c.who)}:</b> ${esc(c.text)}</div>`).join("");$("log").scrollTop=1e6}
+function tick(){if(!(S&&S.lot&&$("time")))return;const ms=Math.max(0,S.paused?S.lot.ms:end-Date.now()),n=Math.ceil(ms/1000);if($("time").textContent!=n)$("time").textContent=n;$("time").style.setProperty("--t",ms/100);$("time").classList.toggle("hot",n<=3);if(n<=3&&n&&n!==beep&&!S.paused)tone(1200,.08,0,"square");beep=n}
+(function loop(){tick();requestAnimationFrame(loop)})();
+$("send").onclick=()=>{send("chat",{text:$("msg").value});$("msg").value=""};
+me?listen():home();
+</script></body></html>
